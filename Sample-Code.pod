@@ -9,3 +9,27 @@ Although the L<perldoc|https://github.com/MyrddinWyllt/WWW-BetfairNG/wiki/Perldo
 The WWW::Betfair module is a L<perl library|http://en.wikipedia.org/wiki/Perl_module> which talks to the L<JSON|http://en.wikipedia.org/wiki/JSON> based L<Betfair API-NG|https://developer.betfair.com/> interface. This allows automated betting through the L<Betfair exchange|http://www.betfair.com/exchange>. The module handles the translation of perl data structures to and from JSON, and the communication with Betfair. It also looks after session details so your application doesn't need to keep track of session tokens or remember if it's logged in. But that's all the abstraction it does; it's methods are the same as the 'operations' listed in the Betfair API-NG Documentation, which are quite daunting at first glance and utterly terrifying on closer inspection. 
 
 But don't worry, I'll give examples below of how to do some straightforward stuff, and explain how these relate to the technical documentation. You can then use the same techniques to do more complicated stuff, or just copy, paste and adapt the examples for use in your own code.
+
+=head2 Setup
+
+You will need to install the WWW::BetfairNG module on your machine, have internet access and have an active Betfair account. ('Active' means that it's got some money in it and has been used to make a deposit, withdrawal or bet in the last three calendar months). That's all you need to get started.
+
+=head3 Create a Betfair Object
+
+All interaction with Betfair is done through the Betfair object. To create one of these, put the following at the top of a new perl script:
+  
+  #!/usr/bin/perl
+  use warnings;
+  use strict;
+  use WWW::BetfairNG;
+  use Time:Piece;
+  
+  my $bf = WWW::BetfairNG->new();
+
+The C<use warnings; use strict;> lines aren't required, but you should always stick them in unless you have a good reason not to; they make finding mistakes I<soo> much easier. C<use Time:Piece;> will be used in later examples, but again it's not strictly required. It's supposed to be a core module, included in the main perl distribution, but I've come across a few linux distros where it's missing. If you haven't got it, you can get it from L<CPAN|http://search.cpan.org/~rjbs/Time-Piece-1.29/Piece.pm>.
+
+=head3 Log In
+
+There are (at least) two different ways to log your application into the Betfair API. The one recommended for unattended bots is called 'non-interactive' login. It requires that you set up and register L<client SSL certificates|http://en.wikipedia.org/wiki/Transport_Layer_Security>, and although I would also recommend this for a production application, it's just far too much hassle for a 'getting started' exercise.
+
+The alternative is the 'interactive' login, which just requires a username and password.
