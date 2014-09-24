@@ -1,0 +1,11 @@
+=head1 Getting Started with WWW:BetfairNG
+
+=head2 Preamble
+
+Although the L<perldoc|https://github.com/MyrddinWyllt/WWW-BetfairNG/wiki/Perldoc-for-WWW::BetfairNG> included with the module describes all the methods individually, and even lists all the Betfair datatypes used for talking to the API, it is more of a reference document than a 'How To'. I did consider including some sample code in the main perldoc, but thought that it was already too long as it was. Following an e-mail request for specific examples, I decided the wiki was the best place to do that sort of thing, at least until it evolves into a proper manual/quick start guide/cookbook. Given that authors are singularly unqualified to write 'How To's, if anything here is missing, misleading or confusing please let me know so I can fix it.
+
+=head2 Overview
+
+The WWW::Betfair module is a L<perl library|http://en.wikipedia.org/wiki/Perl_module> which talks to the L<JSON|http://en.wikipedia.org/wiki/JSON> based L<Betfair API-NG|https://developer.betfair.com/> interface. This allows automated betting through the L<Betfair exchange|http://www.betfair.com/exchange>. The module handles the translation of perl data structures to and from JSON, and the communication with Betfair. It also looks after session details so your application doesn't need to keep track of session tokens or remember if it's logged in. But that's all the abstraction it does; it's methods are the same as the 'operations' listed in the Betfair API-NG Documentation, which are quite daunting at first glance and utterly terrifying on closer inspection. 
+
+But don't worry, I'll give examples below of how to do some straightforward stuff, and explain how these relate to the technical documentation. You can then use the same techniques to do more complicated stuff, or just copy, paste and adapt the examples for use in your own code.
