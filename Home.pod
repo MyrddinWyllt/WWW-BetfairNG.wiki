@@ -1,3 +1,11 @@
-=head1 Perldoc for the Module
+=head1 WWW::BetfairNG Wiki
+
+Welcome to the WWW::BetfairNG wiki. Here you will find all the documentation relating to the project, including the main module perldoc and some sample code.
+
+=head2 Perldoc for the Module
  
 If you want to check out the perldoc before downloading, you can find it L<here|https://github.com/MyrddinWyllt/WWW-BetfairNG/wiki/Perldoc-for-WWW::BetfairNG>
+
+=head2 Sample Code
+
+To get you started, there is some sample code available L<here|https://github.com/MyrddinWyllt/WWW-BetfairNG/wiki/Sample-Code>.
