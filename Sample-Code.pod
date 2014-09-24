@@ -27,7 +27,7 @@ All interaction with Betfair is done through the Betfair object. To create one o
 
   my $bf = WWW::BetfairNG->new();
 
-The C<use warnings; use strict;> lines aren't required, but you should always stick them in unless you have a good reason not to; they make finding mistakes I<soo> much easier. C<use Time:Piece;> will be used in later examples, but again it's not strictly required. It's supposed to be a core module, included in the main perl distribution, but I've come across a few linux distros where it's missing. If you haven't got it, you can get it from L<CPAN|http://search.cpan.org/~rjbs/Time-Piece-1.29/Piece.pm>.C<use Data::Dumper> is again just used in the examples so you can get a feel for the responses coming back from Betfair, and not required to use the module.
+The C<use warnings; use strict;> lines aren't required, but you should always stick them in unless you have a good reason not to; they make finding mistakes I<soo> much easier. C<Time:Piece> will be used in later examples, but again it's not strictly required. It's supposed to be a core module, included in the main perl distribution, but I've come across a few linux distros where it's missing. If you haven't got it, you can get it from L<CPAN|http://search.cpan.org/~rjbs/Time-Piece-1.29/Piece.pm>.C<Data::Dumper> is again just used in the examples so you can get a feel for the responses coming back from Betfair, and not required to use the module.
 
 =head3 Log In
 
