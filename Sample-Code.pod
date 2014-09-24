@@ -23,13 +23,32 @@ All interaction with Betfair is done through the Betfair object. To create one o
   use strict;
   use WWW::BetfairNG;
   use Time:Piece;
-  
+  use Data::Dumper;  
+
   my $bf = WWW::BetfairNG->new();
 
-The C<use warnings; use strict;> lines aren't required, but you should always stick them in unless you have a good reason not to; they make finding mistakes I<soo> much easier. C<use Time:Piece;> will be used in later examples, but again it's not strictly required. It's supposed to be a core module, included in the main perl distribution, but I've come across a few linux distros where it's missing. If you haven't got it, you can get it from L<CPAN|http://search.cpan.org/~rjbs/Time-Piece-1.29/Piece.pm>.
+The C<use warnings; use strict;> lines aren't required, but you should always stick them in unless you have a good reason not to; they make finding mistakes I<soo> much easier. C<use Time:Piece;> will be used in later examples, but again it's not strictly required. It's supposed to be a core module, included in the main perl distribution, but I've come across a few linux distros where it's missing. If you haven't got it, you can get it from L<CPAN|http://search.cpan.org/~rjbs/Time-Piece-1.29/Piece.pm>.C<use Data::Dumper> is again just used in the examples so you can get a feel for the responses coming back from Betfair, and not required to use the module.
 
 =head3 Log In
 
 There are (at least) two different ways to log your application into the Betfair API. The one recommended for unattended bots is called 'non-interactive' login. It requires that you set up and register L<client SSL certificates|http://en.wikipedia.org/wiki/Transport_Layer_Security>, and although I would also recommend this for a production application, it's just far too much hassle for a 'getting started' exercise.
 
-The alternative is the 'interactive' login, which just requires a username and password.
+The alternative is the 'interactive' login, which just requires a username and password. It won't work if you have strong (2-factor) authentication enabled on your account, but assuming you don't, it's by far the easiest way to log in. You just have to add the following to your script:
+
+  $bf->interactiveLogin({username => 'YourUsername', password => 'YourPa55word'});
+
+Where you need to substitute your own username and password for 'YourUsername' and 'YourPa55word'. Of course, the above line doesn't let you know if the login succeeded, so we'll add a bit to it to give us some feedback. Change the above line to:
+
+  print "\nWWW::BetfairNG Sample Code\n";
+  print "==========================\n";
+
+  my $credentials = {username => 'YourUsername', password => 'YourPa55word'};
+
+  if ($bf->interactiveLogin($credentials)) {
+    print "interactiveLogin was SUCCESSFUL\n";
+  }
+  else {
+    print "interactiveLogin FAILED : ${\$bf->error}\n";
+  }
+
+And we have the beginnings of a test script. 
