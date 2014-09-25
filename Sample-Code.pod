@@ -150,7 +150,7 @@ Nearly all the Betfair methods require an Application Key to work. This is a str
 
 =item *
 
-The delayed App Key returns delayed price data and does not allow betting transactions to be performed placeOrders,replaceOrders,updateOrders, cancelOrders)  Attempting to use these operations with a delayed App Key will result in the PERMISSION_DENIED error.
+The delayed App Key returns delayed price data and does not allow betting transactions to be performed (placeOrders,replaceOrders,updateOrders, cancelOrders)  Attempting to use these operations with a delayed App Key will result in the PERMISSION_DENIED error.
 
 =item *
 
