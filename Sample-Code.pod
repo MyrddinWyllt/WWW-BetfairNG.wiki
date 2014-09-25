@@ -51,4 +51,71 @@ Where you need to substitute your own username and password for 'YourUsername' a
     print "interactiveLogin FAILED : ${\$bf->error}\n";
   }
 
-And we have the beginnings of a test script. 
+And we have the beginnings of a test script. A few points to notice on the above:
+
+=over
+
+=item *
+
+Parameters are passed as hash references, or as anonymous hashes. This may seem like overkill for a simple username/password pair, but some of the data structures later on are quite hairy and have many optional parameters, so hashrefs are the only real option. For the sake of consistency, B<all> parameters need to be passed as hashrefs, and all methods will fail if you try to feed them anything else - even a standard, non-reference hash.
+
+=item *
+
+We B<always> check the return values of our methods. They go out alone into the big wide world, and countless horrible things outside our control can happen to them on their journey. If anything untoward does happen, the method will return a numerical 0, so will always test as false. If things go well, the method will return something true, which will usually be data from Betfair or, in the case of login calls, a numerical 1.
+
+=item *
+
+If an error occurs, a string describing the problem can be found in C<< $bf->error >>. I only set this if something goes wrong, so check the truth of the return value of the method before checking this, as it will continue to hold the last actual error through a subsequent sequence of successful calls. The line noise surrounding C<< $bf->error >> in the print statement is just to get it to print cleanly inside double quotes (it's referenced then immediately dereferenced). If you think it looks ugly, just change it for
+
+  print "interactiveLogin FAILED : ".$bf->error."\n";
+
+or even
+
+  my $errorstring = $bf->error;
+  print "interactiveLogin FAILED : $errorstring\n";
+
+=item *
+
+It's not a good idea to put your username and password into a plain text file (which is what a perl script is). You may well feel happier getting these via keyboard input with an unechoed password, or using Blowfish to keep it encrypted inside the script, or employing other more devious and arcane obfuscation. Whatever; everyone's idea of the 'correct' level of security is different so I'll leave that up to you. The only thing that we will all agree on is that the way I've done it is the least secure way of all.
+
+=back
+
+=head3 Logout
+
+This is a nice, straightforward method. It doesn't take any parameters, so just add this to your script:
+
+  if ($bf->logout()) {
+    print "logout was SUCCESSFUL\n";
+  }
+  else {
+    print "Logout FAILED : ${\$bf->error}\n";
+  }
+
+  print "\nScript Ended.\n\n";
+  exit 0;
+
+And we're ready to run our first script using the API-NG. Save it, make it executable and run it. If all went well, you should get output that looks like this:
+
+  WWW::BetfairNG Sample Code
+  ==========================
+  interactiveLogin was SUCCESSFUL
+  logout was SUCCESSFUL
+
+  Script Ended.
+
+If there were errors, for example a typo in the password, you might get something like this:
+
+  WWW::BetfairNG Sample Code
+  ==========================
+  interactiveLogin FAILED : INVALID_USERNAME_OR_PASSWORD
+  Logout FAILED : Not logged in
+
+  Script Ended.
+
+Which isn't a disaster; the C<ALL_UNDERLINED_CAPS> error message shows we got as far as the Betfair server, and the message itself is quite helpful compared to a lot of other Betfair error strings. We would expect the logout to fail in these circumstances, as we know we weren't logged in.
+
+If you get an error at this stage, re-read the above and make any necessary changes until it works. Everything that follows relies on being able to log in to Betfair. 
+
+Notice that we always log out at the end of the script. Not only is this tidier, it also destroys our active session token. This is important, because the session token is just a string of characters which we pass to Betfair with each call to verify our identity. If someone gets hold of this, they will have full access to your account without needing to know your username or password. A session token remains valid for about twelve hours after it is created by a successful login unless it is explicitly killed by a corresponding logout. So don't take any chances and always log out at the end of your programs.
+
+=cut
