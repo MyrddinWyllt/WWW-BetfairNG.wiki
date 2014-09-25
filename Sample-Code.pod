@@ -184,12 +184,19 @@ Add the following lines to your script between 'login' and 'keepAlive':
 Where you need to replace the string 'YourAppName' with a display name for your application. I don't think it matters what you call it, and I have never personally used it for anything, but it B<is> required, and MUST BE UNIQUE. If you get this call to work, your keys will have been created and the call WILL NEVER WORK AGAIN. All subsequent calls will fail with a C<400 Bad Request> message, which is fine as it just means that it refused to create your keys because they already exist. 
 If, like me, you poked around on the Betfair Developers site when the new API was announced, you may well have created keys using their Visualiser, in which case the above call will never work. If, like me, you made a careful note of the keys and then lost the scrap of paper they were written on, don't worry as the next call will retrieve them for you:
 
-  if (my $keys = $bf->getDeveloperAppKeys()) {
+  my $keys;
+  if ($keys = $bf->getDeveloperAppKeys()) {
     print "getDeveloperAppKeys was SUCCESSFUL\n";
   }
   else {
     print "getDeveloperAppKeys FAILED : ${\$bf->error}\n";
   }
+
+Notice we assign the return value of the Betfair method to the variable C<$keys> here, rather than just testing if it's true or false. That's because we are actually going to use the returned data. To get a feel for the sort of thing returned by Betfair, print this out by adding the following line:
+
+  print Dumper($keys);
+
+You will see in this case we get an array of hashes, each of which contains a key called 'appVersions' which is itself an array of hashes containing the actual application key data. That's a lot easier to see in the Dumper output than it is to describe in words, so I would strongly recommend using C<print Dumper(*);> whenever you come across a return type you haven't encountered before, just to get a 'feel' for it. 
 
 
 =cut
