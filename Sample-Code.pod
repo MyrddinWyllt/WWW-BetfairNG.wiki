@@ -192,11 +192,35 @@ If, like me, you poked around on the Betfair Developers site when the new API wa
     print "getDeveloperAppKeys FAILED : ${\$bf->error}\n";
   }
 
-Notice we assign the return value of the Betfair method to the variable C<$keys> here, rather than just testing if it's true or false. That's because we are actually going to use the returned data. To get a feel for the sort of thing returned by Betfair, print this out by adding the following line:
+Notice we assign the return value of the Betfair method to the variable C<$keys> here, rather than just testing if it's true or false. That's because we are actually going to use the returned data. To get a flavour of the sort of thing returned by Betfair, print this out by adding the following line:
 
   print Dumper($keys);
 
-You will see in this case we get an array of hashes, each of which contains a key called 'appVersions' which is itself an array of hashes containing the actual application key data. That's a lot easier to see in the Dumper output than it is to describe in words, so I would strongly recommend using C<print Dumper(*);> whenever you come across a return type you haven't encountered before, just to get a 'feel' for it. 
+You will see in this case we get an array of hashes, each of which contains a key called 'appVersions' which is itself an array of hashes containing the actual application key data. That's a lot easier to see in the Dumper output than it is to describe in words, so I would strongly recommend using C<print Dumper(*);> whenever you come across a return type you haven't encountered before, just to get a 'feel' for it. Once you're happy you know what's going on with the return value, you can just delete the C<print Dumper($keys);> line to tidy up the output.
 
+The next step is to dig the live app key value out of the data structure. One way is to take a general programming language path and just loop through the data until we get what we want; this has the advantage of being easy to follow if you are new to perl or work mainly in some other language:
+
+  my $appKey;
+  foreach my $app (@$keys) {
+    foreach my $version (@{$app->{appVersions}}) {
+      $appKey = $version->{applicationKey}
+        unless  $version->{delayData};
+    }
+  }
+
+If you are happy with more idiomatic perl, you might use something like:
+
+  my ($appKey) = map {$_->{applicationKey}}
+                grep {!$_->{delayData}}
+                 map {@{$_->{appVersions}}} @$keys;
+
+Either way is fine, (or any other way you care to use - this is perl after all). The main point is that there will be a lot of trawling through data structures in any application you build, so pick a style that you are comfortable with because you will be using it a lot. For the rest of the examples I will be sticking with the first approach as it is probably easier to follow. By the way, if you are feeling cautious and want to use the 'DELAYED' app key, just change the C<unless> in the middle block of the first example to an C<if>, or get rid of the C<!> in the middle line of the second example.
+
+Now we have our app key, we let the Betfair object know about it like so:
+
+  $bf->app_key($appKey);
+
+If you put all the App Key code between the login and the keepAlive, you should now be able to run the script with no errors (apart from maybe C<createDeveloperAppKeys>, if the keys have already been created). You may as well take the 'create keys' block out of the script now, it's done its job and we won't be needing it again.
+ 
 
 =cut
