@@ -118,4 +118,78 @@ If you get an error at this stage, re-read the above and make any necessary chan
 
 Notice that we always log out at the end of the script. Not only is this tidier, it also destroys our active session token. This is important, because the session token is just a string of characters which we pass to Betfair with each call to verify our identity. If someone gets hold of this, they will have full access to your account without needing to know your username or password. A session token remains valid for about twelve hours after it is created by a successful login unless it is explicitly killed by a corresponding logout. So don't take any chances and always log out at the end of your programs.
 
+=head3 Keep Alive
+
+On the subject of session tokens, if you plan on remaining logged in for more than twelve hours, you will need to explicitly send a 'keepAlive' call to the API. This is different from the behavior in the SOAP based v6 interface, where any call to the API would reset the timer. We won't need to send a 'keepAlive' in these examples, but we'll put one in anyway for the sake of completeness. Add the following to your script between login and logout:
+
+  if ($bf->keepAlive()) {
+    print "keepAlive was SUCCESSFUL\n";
+  }
+  else {
+    print "keepAlive FAILED : ${\$bf->error}\n";
+  }
+ 
+
+If you try running the script now, you will get something like this:
+
+  WWW::BetfairNG Sample Code
+  ==========================
+  interactiveLogin was SUCCESSFUL
+  keepAlive FAILED : No application key set
+  logout was SUCCESSFUL
+
+  Script Ended.
+
+So what's going on here? The 'keepAlive' call failed with a C<No application key set> message. What does that mean, and how can we fix it?
+
+=head2 Application Keys
+
+Nearly all the Betfair methods require an Application Key to work. This is a string of characters which is unique to your account. The name is slightly misleading, inasmuch as all the applications you write will use the same key for the same account, so it's actually more of an 'account key'. The situation is slightly different for commercial developers who are writing software to sell or license to third parties, but for private individuals, each account will be issued with exactly TWO application keys. One of these is the 'ACTIVE' key, which you will use in all your normal betting operations, and the other is the 'DELAYED' key, which is meant for testing. The 'DELAYED' key has some severe restrictions on what it can do; according to Betfair, these are:
+
+=over
+
+=item *
+
+The delayed App Key returns delayed price data and does not allow betting transactions to be performed placeOrders,replaceOrders,updateOrders, cancelOrders)  Attempting to use these operations with a delayed App Key will result in the PERMISSION_DENIED error.
+
+=item *
+
+The delayed App Key should be used for development and any functional testing that doesn't require the use of live data and betting functionality. 
+
+=item *
+
+The delayed App Key should also be used in simulation/practice applications where the facility to bet into live Betfair markets is not available.
+
+=item *
+
+The delayed App Key does not return traded volume data 'EX_TRADED' via listMarketBook.
+
+=back
+
+So there you have it. The rest of these examples will use the 'ACTIVE' key, as so many of the things we cover won't work with the 'DELAYED' key, but I would advise using the 'DELAYED' key in your own development and testing wherever possible.
+
+Although anyone can get a pair of application keys, you have to ask for them to be created. Fortunately we have a method for that, called 'createDeveloperAppKeys':
+
+=head3 Creating and Retrieving App Keys
+
+Add the following lines to your script between 'login' and 'keepAlive':
+
+  if ($bf->createDeveloperAppKeys({appName => 'YourAppName'})) {
+    print "createDeveloperAppKeys was SUCCESSFUL\n";
+  }
+  else {
+    print "createDeveloperAppKeys FAILED : ${\$bf->error}\n";
+  }
+
+Where you need to replace the string 'YourAppName' with a display name for your application. I don't think it matters what you call it, and I have never personally used it for anything, but it B<is> required, and MUST BE UNIQUE. If you get this call to work, your keys will have been created and the call WILL NEVER WORK AGAIN. All subsequent calls will fail with a C<400 Bad Request> message, which is fine as it just means that it refused to create your keys because they already exist. 
+If, like me, you poked around on the Betfair Developers site when the new API was announced, you may well have created keys using their Visualiser, in which case the above call will never work. If, like me, you made a careful note of the keys and then lost the scrap of paper they were written on, don't worry as the next call will retrieve them for you:
+
+  if (my $keys = $bf->getDeveloperAppKeys()) {
+    print "getDeveloperAppKeys was SUCCESSFUL\n";
+  }
+  else {
+    print "getDeveloperAppKeys FAILED : ${\$bf->error}\n";
+  }
+
+
 =cut
