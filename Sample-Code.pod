@@ -27,7 +27,7 @@ All interaction with Betfair is done through the Betfair object. To create one o
 
   my $bf = WWW::BetfairNG->new();
 
-The C<use warnings; use strict;> lines aren't required, but you should always stick them in unless you have a good reason not to; they make finding mistakes I<soo> much easier. C<Time:Piece> will be used in later examples, but again it's not strictly required. It's supposed to be a core module, included in the main perl distribution, but I've come across a few linux distros where it's missing. If you haven't got it, you can get it from L<CPAN|http://search.cpan.org/~rjbs/Time-Piece-1.29/Piece.pm>.C<Data::Dumper> is again just used in the examples so you can get a feel for the responses coming back from Betfair, and not required to use the module.
+The C<use warnings; use strict;> lines aren't required, but you should always stick them in unless you have a good reason not to; they make finding mistakes I<soo> much easier. C<Time:Piece> will be used in later examples, but again it's not strictly required. It's supposed to be a core module, included in the main perl distribution, but I've come across a few linux distros where it's missing. If you haven't got it, you can get it from L<CPAN|http://search.cpan.org/~rjbs/Time-Piece-1.29/Piece.pm>. C<Data::Dumper> is again just used in the examples so you can get a feel for the responses coming back from Betfair, and not required to use the module.
 
 =head3 Log In
 
@@ -220,7 +220,7 @@ Now we have our app key, we let the Betfair object know about it like so:
 
   $bf->app_key($appKey);
 
-If you put all the App Key code between the login and the keepAlive, you should now be able to run the script with no errors (apart from maybe C<createDeveloperAppKeys>, if the keys have already been created). You may as well take the 'create keys' block out of the script now, it's done its job and we won't be needing it again.
+This only needs to be done once for each Betfair object - it will remember the value and use it for all subsequent calls, even if you log out and log back in. If you put all the App Key code between the login and the keepAlive, you should now be able to run the script with no errors (apart from maybe C<createDeveloperAppKeys>, if the keys have already been created). You may as well take the 'create keys' block out of the script now, it's done its job and we won't be needing it again.
  
 If there will only ever be one account using the script, there's nothing to stop you hard-coding the App Key into the application; unlike session tokens they never change once created, so for example if your live key was 'abcDEF23ghIJ4k5L', you could put something like this:
 
@@ -232,5 +232,13 @@ or even:
   my $bf = WWW::BetfairNG->new({app_key => 'abcDEF23ghIJ4k5L'});
 
 at the top of the script and save yourself a call to the API. This won't work if more than one account uses the script, as application keys are tied to a particular username and password (at least for us non-commercial mortals), so trying to use an otherwise valid key with the wrong account will just result in errors.
+
+=head2 Getting Information
+
+*TO DO*
+
+=head2 Placing Bets
+
+*TO DO*
 
 =cut
