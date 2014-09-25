@@ -222,5 +222,15 @@ Now we have our app key, we let the Betfair object know about it like so:
 
 If you put all the App Key code between the login and the keepAlive, you should now be able to run the script with no errors (apart from maybe C<createDeveloperAppKeys>, if the keys have already been created). You may as well take the 'create keys' block out of the script now, it's done its job and we won't be needing it again.
  
+If there will only ever be one account using the script, there's nothing to stop you hard-coding the App Key into the application; unlike session tokens they never change once created, so for example if your live key was 'abcDEF23ghIJ4k5L', you could put something like this:
+
+  my $bf = WWW::BetfairNG->new();
+  $bf->app_key('abcDEF23ghIJ4k5L');
+
+or even:
+
+  my $bf = WWW::BetfairNG->new({app_key => 'abcDEF23ghIJ4k5L'});
+
+at the top of the script and save yourself a call to the API. This won't work if more than one account uses the script, as application keys are tied to a particular username and password (at least for us non-commercial mortals), so trying to use an otherwise valid key with the wrong account will just result in errors.
 
 =cut
