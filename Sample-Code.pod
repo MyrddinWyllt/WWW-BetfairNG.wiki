@@ -235,7 +235,7 @@ at the top of the script and save yourself a call to the API. This won't work if
 
 =head2 Getting Information
 
-*TO DO*
+Finally we can get down to some 'proper' API calls. Getting information out of Betfair has changed a lot since the SOAP v6 interface, so if you have any preconceptions from using that, forget them all now. 
 
 =head2 Placing Bets
 
