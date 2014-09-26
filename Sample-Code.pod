@@ -241,7 +241,53 @@ Finally we can get down to some 'proper' API calls. Getting information out of B
 
 The first thing to note about this method is it's flexibility. There is a very fine-grained filter for deciding which markets we want information on, and a shed-load of options for deciding exactly what information we want it to return. The downside of this flexibility is that the hashref of parameters we need to pass it can seem hideously complex, but once we work through a couple of examples, it will all make a lot more sense.
 
+Before building a parameter hash, it's worth taking the time to set out exactly what information we want to get back. In this example, we will be concentrating on Horse Racing. We want to build a hash of today's race meetings, and for each race we want the market ids for the WIN and PLACE markets. We're not interested in forecasts or match bets, and at this stage we don't want the runner data; we'll get that later. We also want to stick to UK and Irish meetings. That seems a pretty clear statement of intent, so armed with that, we'll proceed to the perldoc entry for 'listMarketCatalogue' and work out how we tell it what we need. A quick read of the description confirms this is the method we want, and then we get the following list of parameters:
+
+  filter            MarketFilter                 RQD
+  marketProjection  Array of MarketProjection    OPT
+  sort              MarketSort                   OPT
+  maxResults        Integer                      RQD
+  locale            String                       OPT
+
+The first column contains the names of the keys we will use in our parameter hash, the second column tells us what sort of values each of those keys wants, and the third column tells us if the parameter is required or optional. If the values in column two are written in CamelCase, it means they are Betfair Data Types, which are themselves hashes containing key/value pairs, some of which may be other Betfair Data Types. The general idea is to follow the trail down through the Data Types until you end up with simple scalars at the bottom. As the King of Hearts said to Alice, "It's very simple; begin at the beginning, carry on until you reach the end, then stop." We'll start at the beginning by building a skeleton of our parameter hash, then fleshing it out as we go:
+
+  my $parameters = {
+                    filter => *MarketFilter*,
+                    maxResults => 300,
+                   }
  
+At the moment, we'll just put in the fields we know are required. We don't know what a 'MarketFilter' is yet, so we just put in a placeholder. We need to put something in for maxResults, and as we want WIN and PLACE markets, 300 (or 150 races) seems plenty, except perhaps on Easter Monday. The next step is to find out what a 'MarketFilter' is, so we look at the alphabetical list of Betfair Data Types at the end of the perldoc (or look it up on the Betfair Developers Website) and find this:
+
+  textQuery          String                       OPT
+  exchangeIds        Array of String              OPT
+  eventTypeIds       Array of String              OPT
+  eventIds           Array of String              OPT
+  competitionIds     Array of String              OPT
+  marketIds          Array of String              OPT
+  venues             Array of String              OPT
+  bspOnly            Boolean                      OPT
+  turnInPlayEnabled  Boolean                      OPT
+  inPlayOnly         Boolean                      OPT
+  marketBettingTypes Array of MarketBettingType   OPT
+  marketCountries    Array of String              OPT
+  marketTypeCodes    Array of String              OPT
+  marketStartTime    TimeRange                    OPT
+  withOrders         Array of OrderStatus         OPT
+
+Now that is indeed a hairy beast! One of the things to notice about this chap is that all the fields are optional, they all just limit the set of returned markets in some way. If you don't want to limit anything, C<< filter => {} >>is a perfectly acceptable way of returning all markets. The ones we're interested in are 'eventTypeIds', because we just want Horse Racing (event type '7' - there is a method for returning a list of eventTypes, but after we get through this you'll be able to do that easily yourself; for now just trust me, Horse Racing is '7'), 'marketCountries', because we just want UK and Ireland, 'marketTypeCodes', because we just want WIN and PLACE markets, and 'marketStartTime', because we just want today's races. Now we can go back to our parameter hash and fill in most of the MarketFilter stuff.
+
+
+  my $parameters = {
+                    filter => {
+                              eventTypeIds => ['7'],
+                              marketCountries => ['GB', 'IE'],
+                              marketTypeCodes => ['WIN', 'PLACE'],
+                              marketStartTime => *TimeRange*
+                              },
+                    maxResults => 300,
+                   }
+ 
+
 =head2 Placing Bets
 
 *TO DO*
