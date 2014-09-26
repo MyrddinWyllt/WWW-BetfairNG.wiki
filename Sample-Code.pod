@@ -235,8 +235,13 @@ at the top of the script and save yourself a call to the API. This won't work if
 
 =head2 Getting Information
 
-Finally we can get down to some 'proper' API calls. Getting information out of Betfair has changed a lot since the SOAP v6 interface, so if you have any preconceptions from using that, forget them all now. 
+Finally we can get down to some 'proper' API calls. Getting information out of Betfair has changed a lot since the SOAP v6 interface, so if you have any preconceptions from using that, forget them all now. The central focus is firmly on the idea of a 'Market', and everything else in the Betfair universe revolves around that. Each market will belong to an 'event', for example all the WIN and PLACE markets on Horse Races will belong to a meeting event, but events themselves have very little information associated with them. Markets, on the other hand, have huge amounts of data connected with them, so it's better to look at an event as supplying a small amount of extra information about a market, rather than thinking of markets belonging to an event. Taking this view, the API method 'listEvents' will rarely if ever get used, and our main sources of information will be 'listMarketCatalogue' (which supplies static information, including runner data) and 'listMarketBook' (which supplies dynamic information like prices and traded volume).
 
+=head3 listMarketCatalogue
+
+The first thing to note about this method is it's flexibility. There is a very fine-grained filter for deciding which markets we want information on, and a shed-load of options for deciding exactly what information we want it to return. The downside of this flexibility is that the hashref of parameters we need to pass it can seem hideously complex, but once we work through a couple of examples, it will all make a lot more sense.
+
+ 
 =head2 Placing Bets
 
 *TO DO*
