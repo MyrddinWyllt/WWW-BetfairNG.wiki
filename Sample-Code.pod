@@ -249,7 +249,7 @@ Before building a parameter hash, it's worth taking the time to set out exactly 
   maxResults        Integer                      RQD
   locale            String                       OPT
 
-The first column contains the names of the keys we will use in our parameter hash, the second column tells us what sort of values each of those keys wants, and the third column tells us if the parameter is required or optional. If the values in column two are written in CamelCase, it means they are Betfair Data Types, which are themselves hashes containing key/value pairs, some of which may be other Betfair Data Types. The general idea is to follow the trail down through the Data Types until you end up with simple scalars at the bottom. As the King of Hearts said to Alice, "It's very simple; begin at the beginning, carry on until you reach the end, then stop." We'll start at the beginning by building a skeleton of our parameter hash, then fleshing it out as we go:
+The first column contains the names of the keys we will use in our parameter hash, the second column tells us what sort of values each of those keys wants, and the third column tells us if the parameter is required or optional. If the values in column two are written in L<UpperCamelCase|http://en.wikipedia.org/wiki/CamelCase>, it means they are Betfair Data Types, which are themselves hashes containing key/value pairs, some of which may be other Betfair Data Types. The general idea is to follow the trail down through the Data Types until you end up with simple scalars at the bottom. As the King of Hearts said to The White Rabbit, "Begin at the beginning and go on till you come to the end: then stop." We'll start at the beginning by building a skeleton of our parameter hash, then fleshing it out as we go:
 
   my $parameters = {
                     filter => *MarketFilter*,
@@ -287,6 +287,72 @@ Now that is indeed a hairy beast! One of the things to notice about this chap is
                     maxResults => 300,
                    }
  
+Notice we still have a placeholder for TimeRange, and also that there are quotes around the number '7' in the eventTypeIds array. That's because it's a string, not a number, as stated in the documentation for MarketFilter. Quite a few numbery-looking things in Betfair Data Types are actually strings, although some are actually numbers; if you are in any doubt, it's safer to put the value in quotes as the parsers are less likely to choke on a number that looks like a string than the other way round. Also notice that marketCountries takes two-letter country codes as detailed in L<ISO 3166|http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2>. Now let's deal with that *TimeRange* placeholder and look up the perldoc entry for TimeRange:
+
+  from              Date
+  to                Date
+
+Wow, that's refreshingly straightforward. We want to go from midnight to midnight to get today's races, but as you may be trying this out in the evening, we'll use tomorrow's races if the actual time is after 14:00 L<UTC|http://en.wikipedia.org/wiki/Coordinated_Universal_Time> (Betfair always uses UTC, so in the summer the marketStartTime returned by the API will be an hour earlier than the 'newspaper' off time which will be shown in BST). We'll just add a bit of code above our parameter assignment to work out the dates, and then put these into our parameter hash.
+
+  my $time = gmtime();
+  $time += 86400 if $time->hour >= 14;
+  my ($start_time, $end_time);
+  ($start_time = $time->date) .= 'T00:00Z';
+  ($end_time = ($time += 86400)->date) .= 'T00:00Z';
+
+
+  my $parameters = {filter => {
+                               eventTypeIds    => ['7'],
+                               marketCountries => ['GB','IE'],
+                               marketTypeCodes => ['WIN', 'PLACE'],
+                               marketStartTime => {
+                                                   from => $start_time,
+                                                   to   => $end_time
+                                                  }
+                              },
+                    maxResults => 300,
+  };
+
+Feel free to write your own date-handling code if mine offends your sensibilities, just as long as C<$start_time> and C<$end_time> end up being strings in L<ISO 8601|http://en.wikipedia.org/wiki/ISO_8601> Date Time Format (so they look like '2014-09-27T02:34Z'). That looks like the MarketFilter should return exactly the markets we're after, so we'll pass the parameters to listMarketCatalogue and see what we get back:
+
+  my $markets;
+  if ($markets = $bf->listMarketCatalogue($parameters)) {
+    print "listMarketCatalogue was SUCCESSFUL\n";
+  }
+  else {
+    print "listMarketCatalogue FAILED : ${\$bf->error}\n";
+  }
+
+  print Dumper($markets);
+
+If we run that, the Dumper output is a little underwhelming. We just get the marketId, the totalMatched amount and a particularly unhelpful marketName. We need to tell listMarketCatalogue to return the marketStartTime and the racecourse name as well. If we go back to the definition of listMarketCatalogue, we see one of the optional parameters is marketProjection, which takes an array of MarketProjection. It turns out that 'Projection' means 'what additional data do you want me to return', and is used in several places in the API. If you ever end up getting less data back from a call than you were expecting, check that the projection is properly set. So delving into the rabbit hole once again, we look up MarketProjection and find:
+
+ Enumeration
+
+  COMPETITION        If not selected then the competition will not be returned with marketCatalogue.
+  EVENT              If not selected then the event will not be returned with marketCatalogue.
+  EVENT_TYPE         If not selected then the eventType will not be returned with marketCatalogue.
+  MARKET_START_TIME  If not selected then the start time will not be returned with marketCatalogue.
+  MARKET_DESCRIPTION If not selected then the description will not be returned with marketCatalogue.
+  RUNNER_DESCRIPTION If not selected then the runners will not be returned with marketCatalogue.
+  RUNNER_METADATA    If not selected then the runner metadata will not be returned with marketCatalogue.
+
+Which isn't strictly a Data Type, it's an enumeration. You may be familiar with these from other programming languages, but if not they're really just a set of allowable values which in this case act rather like flags. The ones we're interested in are C<EVENT> and C<MARKET_START_TIME>, so we'll add these to our parameters:
+
+ my $parameters = {filter => {
+                               eventTypeIds    => ['7'],
+                               marketCountries => ['GB','IE'],
+                               marketTypeCodes => ['WIN', 'PLACE'],
+                               marketStartTime => {
+                                                   from => $start_time,
+                                                   to   => $end_time
+                                                  }
+                              },
+                    maxResults => 300,
+                    marketProjection => ['EVENT', 'MARKET_START_TIME']
+  };
+
+And now if we run the script, the Dumper output shows we have all the information we need. (We can get rid of the C<print Dumper($markets);> line now). We will be using the full course name found under {event}{venue}, but notice the string in {event}{name} has the same format as the old v6 name, with abbreviated course codes. If you have an existing application you wish to port to the new API, using that instead might ease the transition. (Also worth mentioning is that the new marketIds are just the old ones, but stringified and with a '2.' stuck on the front for Australian markets, and a '1.' for all other countries).
 
 =head2 Placing Bets
 
