@@ -412,13 +412,13 @@ Or if you prefer a more idiomatic style:
 
 So now we have our market, we can get the runner information attached to it. For the filter, we'll just use the marketID. For the marketProjection, we need at least C<RUNNER_DESCRIPTION>, and usually that's all you would use. For this example though, we'll put in ALL the marketProjections just to get an idea of the full range of information we can get from the call. We've already seen what C<EVENT> and C<MARKET_START_TIME> do, but we'll leave them in as well, because if 'some' is good, then 'more' is better and 'too much' is just right. (If C<RUNNER_METADATA> is included, there's no need to also include C<RUNNER_DESCRIPTION> because it will automatically be implied. We'll put it in though, because once you're on the road to gratuitous excess, it's hard to stop):
 
- $parameters  = {filter           => {
-                                      marketIds => [$market->{marketId}]
-                                     },
-                 maxResults       => 1,
-                 marketProjection => ['COMPETITION', 'EVENT', 'EVENT_TYPE',
-                                      'MARKET_START_TIME', 'MARKET_DESCRIPTION',
-                                      'RUNNER_DESCRIPTION', 'RUNNER_METADATA']
+ $parameters  = {filter => {
+                             marketIds => [$market->{marketId}]
+                           },
+             maxResults => 1,
+       marketProjection => ['COMPETITION', 'EVENT', 'EVENT_TYPE',
+                            'MARKET_START_TIME', 'MARKET_DESCRIPTION',
+                            'RUNNER_DESCRIPTION', 'RUNNER_METADATA']
   };
 
   my $market_ref;
