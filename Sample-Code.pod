@@ -395,8 +395,43 @@ Enough of these diversions; back to getting Betfair to give us data.
 
 We can also use listMarketCatalogue to give us details of the runners in a market; in fact we could have got all the runner details for each of our markets in the previous call, but we'll do it like this to show how listMarketCatalogue can be used for several different but well defined purposes, depending on how it's called. For this we will concentrate on just the WIN market in the last race of the day, the so-called 'Get Out Of Trouble Stakes'. If we look back at the available fields in MarketFilter, we see that we could filter our call by providing the venue, a narrow marketStartTime range containing only this race, and a marketTypeCode of 'WIN', and it would return the data for just the one market we are interested in. There may be times we need to do stuff like this, but in general if we have access to a single unique value which defines the thing we're interested in (in this case the marketId), we should always use it. It's called a 'Primary Key' in database-speak, and databases are optimised to return queries which use the primary key more quickly than anything else. We have the marketIds tucked away in our %racecard hash, but as we want the last race of the day regardless of meeting, it will be quicker to drag that out of the flatter $markets arrayref we got from the listMarketCatalogue call, and which is still kicking around somewhere. (See, I told you not to throw things away if they might come in useful..). 
 
+  my $market;
+  my $latest = gmtime->datetime;
+  foreach my $item (@$markets) {
+    next if $item->{marketName} =~ /^To Be Placed$/;
+    if ($item->{marketStartTime} gt $latest) {
+      $latest = $item->{marketStartTime};
+      $market = $item;
+    }
+  }
+
+Or if you prefer a more idiomatic style:
+
   my ($market) = sort {$b->{marketStartTime} cmp $a->{marketStartTime}}
                  grep {$_->{marketName} !~ /^To Be Placed$/} @$markets;
+
+So now we have our market, we can get the runner information attached to it. For the filter, we'll just use the marketID. For the marketProjection, we need at least C<RUNNER_DESCRIPTION>, and usually that's all you would use. For this example though, we'll put in ALL the marketProjections just to get an idea of the full range of information we can get from the call. We've already seen what C<EVENT> and C<MARKET_START_TIME> do, but we'll leave them in as well, because if 'some' is good, then 'more' is better and 'too much' is just right. (If C<RUNNER_METADATA> is included, there's no need to also include C<RUNNER_DESCRIPTION> because it will automatically be implied. We'll put it in though, because once you're on the road to gratuitous excess, it's hard to stop):
+
+ $parameters  = {filter           => {
+                                      marketIds => [$market->{marketId}]
+                                     },
+                 maxResults       => 1,
+                 marketProjection => ['COMPETITION', 'EVENT', 'EVENT_TYPE',
+                                      'MARKET_START_TIME', 'MARKET_DESCRIPTION',
+                                      'RUNNER_DESCRIPTION', 'RUNNER_METADATA']
+  };
+
+  my $market_ref;
+  if ($market-ref = $bf->listMarketCatalogue($parameters)) {
+    print "listMarketCatalogue was SUCCESSFUL\n";
+  }
+  else {
+    print "listMarketCatalogue FAILED : ${\$bf->error}\n";
+  }
+  ($market) = @$market_ref;
+
+  print Dumper($market);
+
 
 
 
