@@ -354,6 +354,45 @@ Which isn't strictly a Data Type, it's an enumeration. You may be familiar with 
 
 And now if we run the script, the Dumper output shows we have all the information we need. (We can get rid of the C<print Dumper($markets);> line now). We will be using the full course name found under {event}{venue}, but notice the string in {event}{name} has the same format as the old v6 name, with abbreviated course codes. If you have an existing application you wish to port to the new API, using that instead might ease the transition. (Also worth mentioning is that the new marketIds are just the old ones, but stringified and with a '2.' stuck on the front for Australian markets, and a '1.' for all other countries).
 
+So now we have an arrayref called $markets containing all the markets we're interested in, but we said earlier we wanted to build a hash of meetings and races, so we'll just do that now by spinning through the array:
+
+  my %racecard;
+  foreach my $market (@$markets) {
+    my $meeting   =  $market->{event}->{venue};
+    my $race      =  $market->{marketStartTime};
+    $race         =~ s/:00\.000Z$//;
+    my $type      = ($market->{marketName} =~ /To Be Placed/) ?
+                     'PLACE' : 'WIN';
+    my $market_id =  $market->{marketId};
+    $racecard{$meeting}{$race}{$type} = $market_id;
+  }
+ 
+All fairly straightforward perlish stuff; notice I stripped the seconds and microseconds out of the race times, but left the date in, following the general principle of keeping stuff that may come in handy later but dumping totally pointless junk as soon as possible. (A lesson learned from having a large collection of Mini parts and a very small shed). Let's just print that to the screen to give ourselves that warm feeling you get from bending recalcitrant data to your will: 
+
+  my $isDST = localtime->isdst;
+  foreach my $meeting (sort keys %racecard) {
+    print "\n".uc($meeting)."\n";
+    print '=' x length($meeting), "\n";
+    foreach my $race (sort keys %{$racecard{$meeting}}) {
+      $race =~ /^\d\d\d\d-\d\d-\d\dT(\d\d):(\d\d)/;
+      my ($hour, $minute) = ($1, $2);
+      $hour++ if $isDST;
+      my $race_time = sprintf("%02d", $hour).':';
+      $race_time   .= sprintf("%02d", $minute).'';
+      print $race_time;
+      printf("%14s", $racecard{$meeting}{$race}{'WIN'});
+      printf("%14s", $racecard{$meeting}{$race}{'PLACE'});
+      print "\n";
+    }
+    print "\n";
+  }
+
+More straightforward perl, just to demonstrate how we can get a racecard-like structure from the listMarketCatalogue call without going near listEvents. Notice how I adjusted the race time for daylight saving before outputting it for human consumption, to save confusion when checking with other sources. Be aware that the DST code is very flakey; it won't work if your machine is set to UTC, or if your local timezone isn't in sync with Europe/London, and it will fail anyway for several hours twice a year when the clocks change. Still, it illustrates the point that we always work with UTC internally, and need to be aware of all the issues and gotchas if we want to output or display in local time.
+
+Enough of these diversions; back to getting Betfair to give us data.
+
+=head3 Getting Runner Data
+
 =head2 Placing Bets
 
 *TO DO*
