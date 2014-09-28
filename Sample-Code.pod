@@ -432,7 +432,7 @@ So now we have our market, we can get the runner information attached to it. For
 
   print Dumper($market);
 
-
+If you take a look at the Dumper output, you will see just how much data can be returned from this call. We're not going to use most of it, in fact we're just going to use it to link horses names with their selectionId. 
 
 
 =head2 Placing Bets
