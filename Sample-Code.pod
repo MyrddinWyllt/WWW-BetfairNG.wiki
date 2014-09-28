@@ -432,7 +432,81 @@ So now we have our market, we can get the runner information attached to it. For
 
   print Dumper($market);
 
-If you take a look at the Dumper output, you will see just how much data can be returned from this call. We're not going to use most of it, in fact we're just going to use it to link horses names with their selectionId. 
+If you take a look at the Dumper output, you will see just how much data can be returned from this call. We're not going to use most of it, in fact we're just going to use it to link horses names with their selectionId. Each runner will be uniquely identified by this selectionID, and the same selectionID will relate to the same horse in both WIN and PLACE markets. (In fact, the same selectionId will always refer to the same horse for UK and Irish racing, but it's too inconsistent a relationship to be really useful for historical data storage; I won't go into the details here, but sometimes the same horse can have more than one selectionId across different races. Whatever; the point is that within a single race, there is a one-to-one correspondence between horses and selectionIds). So we will just build a hash to hold the runner data - we could have kept everything inside the $market hashref, but in this case we'll just start fresh with a %runners hash to hold the information we're interested in; not very efficient, but probably clearer:
+
+  my %runners;
+  foreach my $runner (@{$market->{runners}}) {
+    $runners{$runner->{selectionId}}{selectionId} = $runner->{selectionId};
+    $runners{$runner->{selectionId}}{runnerName}  = $runner->{runnerName};
+  }
+  
+So at the moment we just have a hash keyed on selectionId containing the horses name and it's selectionId. (I know we're duplicating data, but we're using the selectionId both as a key to identify the horse, and as a property of that horse, so it's a way of separating the two roles)
+
+The next thing we will be looking at is getting the prices for the runners in this race. For this we will use another flexible method which returns all the dynamic data on a market.
+
+=head3 listMarketBook
+
+A look at the documentation for this method shows us it takes the following parameters:
+
+  marketIds         Array of Strings    RQD
+  priceProjection   PriceProjection     OPT
+  orderProjection   OrderProjection     OPT
+  matchProjection   MatchProjection     OPT
+  currencyCode      String              OPT
+  locale            String              OPT
+
+The only required parameter is an array of marketIds, which we already know how to handle. It's worth pointing out that in this method, 'marketIds' is a top-level parameter, whereas in listMarketCatalogue it was just one element in 'filter'. Here, you don't get all the fine-grained choices we've seen before, you need to use the actual marketId(s) of the market(s) you're interested in. Next we see three optional 'Projection' parameters. As before, if you don't include something here, you don't get anything very interesting back. The names of the Projection parameters give a clue to the sort of data they return; instead of calling everything a 'bet', and then differentiating between 'matched' and 'unmatched' bets, Betfair now call unmatched bets 'orders' and matched bets 'matches', so the 'order' and 'match' Projections relate to bets. We haven't made any bets yet, so we'll ignore those for the moment and concentrate on 'priceProjection'. Following the trail down the documentation once more, we see that a PriceProjection is made up of:
+
+  priceData             Array of PriceData        OPT
+  exBestOffersOverrides ExBestOffersOverrides     OPT
+  virtualise            Boolean                   OPT
+  rolloverStakes        Boolean                   OPT 
+
+The main thing we're interested in here is priceData (The other three options provide some very useful extensions to the way price data is returned, but are really beyond the scope of a 'Getting Started' exercise). So once more unto the breach to see what the documents say about PriceData:
+
+  SP_AVAILABLE      Amount available for the BSP auction.
+  SP_TRADED         Amount traded in the BSP auction.
+  EX_BEST_OFFERS    Only the best prices available for each runner, to requested price depth.
+  EX_ALL_OFFERS     EX_ALL_OFFERS trumps EX_BEST_OFFERS if both settings are present.
+  EX_TRADED         Amount traded on the exchange.  
+
+And we see it's another enumeration. We won't try them all out this time, just pick the one that does what we want, which looks to be C<EX_BEST_OFFERS>. Now we can build our parameter hash:
+
+  $parameters = {marketIds       => [$market->{marketId}],
+                 priceProjection => {
+                                     priceData => ['EX_BEST_OFFERS']
+                                    }
+                };
+
+And see what we get back from Betfair:
+
+  my $prices;
+  if ($prices = $bf->listMarketBook($parameters)) {
+    print "listMarketBook was SUCCESSFUL\n";
+  }
+  else {
+    print "listMarketBook FAILED : ${\$bf->error}\n";
+  }
+  ($prices) = @$prices;
+
+  print Dumper($prices);
+
+That looks promising, all the price data we need is there. For simplicity, we'll just concentrate on the best 'Back' prices, and transfer that data to our %runners hash, so we'll replace the Dumper line with:
+
+  foreach my $runner (@{$prices->{runners}}) {
+    my $selection_id = $runner->{selectionId};
+    my $status       = $runner->{status};
+    my $price        = $runner->{ex}->{availableToBack}->[0]->{price};
+    my $size         = $runner->{ex}->{availableToBack}->[0]->{size};
+    $runners{$selection_id}{status} = $status;
+    $runners{$selection_id}{price}  = $price;
+    $runners{$selection_id}{size}   = $size;
+  }
+
+And we now have a hash with the latest show for each runner. We include the 'status' because we always need to check that this is 'ACTIVE' to make sure the selection hasn't been withdrawn. The default settings return the three best prices for back and lay, and these are always sorted highest to lowest for 'back' and lowest to highest for 'lay', so if we just take the first one (index C<[0]>) it will be the best on offer. We'll just do a quick print-out of this show before moving on to placing bets:
+
+
+
 
 
 =head2 Placing Bets
