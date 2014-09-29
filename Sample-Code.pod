@@ -524,8 +524,39 @@ And we now have a hash with the latest show for each runner. We include the 'sta
 
 =head2 Placing Bets
 
+So far we have just been gathering information from Betfair and working through a few lines of code at a time, discussing everything as we go. Now we are going to actually place some bets, so we'll take a different approach. Some example code for the API shows the syntax for the 'placeOrders' call, but deliberately uses an invalid stake amount so the call will be rejected. This misses out a lot of the methods used for manipulating live bets, so the following code will actually place a LIVE bet into the exchange. The plan is:
+
+=over
+
+=item *
+
+Find the favourite in the last race of the day (the race we just got the full show for). 'Favourite' here means the horse with the lowest available back odds, listed at the top of our show.
+
+=item * 
+
+Place an order for a £2 BACK bet on this horse at a requested price of 500, which is too high a price to get a match.
+
+=item *
+
+Wait five seconds and then make a 'replaceOrders' call to CHANGE the requested price to 400 (still too high to get a match).
+
+=item *
+
+Wait five seconds and make a 'listCurrentOrders' call to check on the status of our order, which we expect to still be unmatched.
+
+=item * 
+
+Wait five seconds and then CANCEL our order using 'cancelOrders'.
+
+=item *
+
+Finally, after another five seconds, call 'listCurrentOrders' again to make sure our order has really gone.
+
+=back
+
+Even if things go wrong, it's very unlikely that the bet will be matched, and it would just lapse at the 'off' of the race. Still, there's a small chance of losing £2 of real money, so be aware that you run this code AT YOUR OWN RISK. Make sure everything's working so far, and that your script is logging in, getting the show for the race and logging out with no strange error messages. Paste the following code into your script AFTER reading through it and satisfying yourself that you understand what it is doing (make sure it goes between the 'Latest Show' printout and the 'logout' call):
 
 
-*TO DO*
+
 
 =cut
