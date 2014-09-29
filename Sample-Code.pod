@@ -505,9 +505,16 @@ That looks promising, all the price data we need is there. For simplicity, we'll
 
 And we now have a hash with the latest show for each runner. We include the 'status' because we always need to check that this is 'ACTIVE' to make sure the selection hasn't been withdrawn. The default settings return the three best prices for back and lay, and these are always sorted highest to lowest for 'back' and lowest to highest for 'lay', so if we just take the first one (index C<[0]>) it will be the best on offer. We'll just do a quick print-out of this show before moving on to placing bets:
 
-
-
-
+  print "\nLatest Show\n";
+  print   "===========\n";
+  foreach my $runner (sort {$runners{$a}{price}
+                        <=> $runners{$b}{price}}
+                      keys  %runners) {
+    my $name  = sprintf("%-20s", $runners{$runner}{runnerName});
+    my $price = sprintf("%5.2f", $runners{$runner}{price});
+    print " $name $price\n";
+  }
+  print "\n";
 
 =head2 Placing Bets
 
