@@ -577,7 +577,7 @@ fromRecord and recordCount parameters.
 Parameters
 
   betIds            Array of Strings    OPT
-  MarketIds         Array of Strings    OPT
+  marketIds         Array of Strings    OPT
   orderProjection   OrderProjection     OPT
   dateRange         TimeRange           OPT
   orderBy           OrderBy             OPT
