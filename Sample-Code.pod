@@ -522,8 +522,9 @@ And we now have a hash with the latest show for each runner. We include the 'sta
   }
   print "\n";
 
-
 =head2 Placing Bets
+
+
 
 *TO DO*
 
