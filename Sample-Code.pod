@@ -432,7 +432,7 @@ So now we have our market, we can get the runner information attached to it. For
 
   print Dumper($market);
 
-If you take a look at the Dumper output, you will see just how much data can be returned from this call. We're not going to use most of it, in fact we're just going to use it to link horses names with their selectionId. Each runner will be uniquely identified by this selectionID, and the same selectionID will relate to the same horse in both WIN and PLACE markets. (In fact, the same selectionId will always refer to the same horse for UK and Irish racing, but it's too inconsistent a relationship to be really useful for historical data storage; I won't go into the details here, but sometimes the same horse can have more than one selectionId across different races. Whatever; the point is that within a single race, there is a one-to-one correspondence between horses and selectionIds). So we will just build a hash to hold the runner data - we could have kept everything inside the $market hashref, but in this case we'll just start fresh with a %runners hash to hold the information we're interested in; not very efficient, but probably clearer:
+If you take a look at the Dumper output, you will see just how much data can be returned from this call. We're not going to use most of it, in fact we're just going to use it to link horses names with their selectionId. Each runner will be uniquely identified by this selectionId, and the same selectionId will relate to the same horse in both WIN and PLACE markets. (In fact, the same selectionId will always refer to the same horse for UK and Irish racing, but it's too inconsistent a relationship to be really useful for historical data storage; I won't go into the details here, but sometimes the same horse can have more than one selectionId across different races. Whatever; the point is that within a single race, there is a one-to-one correspondence between horses and selectionIds). So we will just build a hash to hold the runner data - we could have kept everything inside the $market hashref, but in this case we'll just start fresh with a %runners hash to hold the information we're interested in; not very efficient, but probably clearer:
 
   my %runners;
   foreach my $runner (@{$market->{runners}}) {
@@ -511,10 +511,17 @@ And we now have a hash with the latest show for each runner. We include the 'sta
                         <=> $runners{$b}{price}}
                       keys  %runners) {
     my $name  = sprintf("%-20s", $runners{$runner}{runnerName});
-    my $price = sprintf("%5.2f", $runners{$runner}{price});
+    my $price;
+    if ($runners{$runner}{status} eq 'ACTIVE') {
+      $price = sprintf("%5.2f", $runners{$runner}{price});
+    }
+    else {
+      $price = 'Non Runner';
+    }
     print " $name $price\n";
   }
   print "\n";
+
 
 =head2 Placing Bets
 
