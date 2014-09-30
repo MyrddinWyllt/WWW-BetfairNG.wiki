@@ -22,8 +22,8 @@ All interaction with Betfair is done through the Betfair object. To create one o
   use warnings;
   use strict;
   use WWW::BetfairNG;
-  use Time:Piece;
-  use Data::Dumper;  
+  use Time::Piece;
+  use Data::Dumper;
 
   my $bf = WWW::BetfairNG->new();
 
