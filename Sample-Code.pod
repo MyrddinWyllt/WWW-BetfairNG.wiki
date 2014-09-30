@@ -470,15 +470,13 @@ The main thing we're interested in here is priceData (The other three options pr
   EX_ALL_OFFERS     EX_ALL_OFFERS trumps EX_BEST_OFFERS if both settings are present.
   EX_TRADED         Amount traded on the exchange.  
 
-And we see it's another enumeration. We won't try them all out this time, just pick the one that does what we want, which looks to be C<EX_BEST_OFFERS>. Now we can build our parameter hash:
+And we see it's another enumeration. We won't try them all out this time, just pick the one that does what we want, which looks to be C<EX_BEST_OFFERS>. Now we can build our parameter hash - add the following after the C<%runners> hash code:
 
   $parameters = {marketIds       => [$market->{marketId}],
                  priceProjection => {
                                      priceData => ['EX_BEST_OFFERS']
                                     }
                 };
-
-And see what we get back from Betfair:
 
   my $prices;
   if ($prices = $bf->listMarketBook($parameters)) {
@@ -491,7 +489,7 @@ And see what we get back from Betfair:
 
   print Dumper($prices);
 
-That looks promising, all the price data we need is there. For simplicity, we'll just concentrate on the best 'Back' prices, and transfer that data to our %runners hash, so we'll replace the Dumper line with:
+Save and run the script and see what we get back from Betfair. That looks promising, all the price data we need is there. For simplicity, we'll just concentrate on the best 'Back' prices, and transfer that data to our %runners hash, so we'll replace the Dumper line with:
 
   foreach my $runner (@{$prices->{runners}}) {
     my $selection_id = $runner->{selectionId};
