@@ -254,7 +254,7 @@ The first column contains the names of the keys we will use in our parameter has
   my $parameters = {
                     filter => *MarketFilter*,
                     maxResults => 300,
-                   }
+  };
  
 At the moment, we'll just put in the fields we know are required. We don't know what a 'MarketFilter' is yet, so we just put in a placeholder. We need to put something in for maxResults, and as we want WIN and PLACE markets, 300 (or 150 races) seems plenty, except perhaps on Easter Monday. The next step is to find out what a 'MarketFilter' is, so we look at the alphabetical list of Betfair Data Types at the end of the perldoc (or look it up on the Betfair Developers Website) and find this:
 
@@ -274,7 +274,7 @@ At the moment, we'll just put in the fields we know are required. We don't know 
   marketStartTime    TimeRange                    OPT
   withOrders         Array of OrderStatus         OPT
 
-Now that is indeed a hairy beast! One of the things to notice about this chap is that all the fields are optional, they all just limit the set of returned markets in some way. If you don't want to limit anything, C<< filter => {} >>is a perfectly acceptable way of returning all markets. The ones we're interested in are 'eventTypeIds', because we just want Horse Racing (event type '7' - there is a method for returning a list of eventTypes, but after we get through this you'll be able to do that easily yourself; for now just trust me, Horse Racing is '7'), 'marketCountries', because we just want UK and Ireland, 'marketTypeCodes', because we just want WIN and PLACE markets, and 'marketStartTime', because we just want today's races. Now we can go back to our parameter hash and fill in most of the MarketFilter stuff.
+Now that is indeed a hairy beast! One of the things to notice about this chap is that all the fields are optional, they all just limit the set of returned markets in some way. If you don't want to limit anything, C<< filter => {} >>is a perfectly acceptable way of returning all markets. The ones we're interested in are 'eventTypeIds', because we just want Horse Racing (event type '7' - there is a method for returning a list of eventTypes, but after we get through this you'll be able to do that easily yourself; for now just trust me, Horse Racing is '7'), 'marketCountries', because we just want UK and Ireland, 'marketTypeCodes', because we just want WIN and PLACE markets, and 'marketStartTime', because we just want today's races. Now we can go back to our parameter hash and fill in most of the MarketFilter stuff:
 
 
   my $parameters = {
@@ -285,14 +285,14 @@ Now that is indeed a hairy beast! One of the things to notice about this chap is
                               marketStartTime => *TimeRange*
                               },
                     maxResults => 300,
-                   }
+  };
  
 Notice we still have a placeholder for TimeRange, and also that there are quotes around the number '7' in the eventTypeIds array. That's because it's a string, not a number, as stated in the documentation for MarketFilter. Quite a few numbery-looking things in Betfair Data Types are actually strings, although some are actually numbers; if you are in any doubt, it's safer to put the value in quotes as the parsers are less likely to choke on a number that looks like a string than the other way round. Also notice that marketCountries takes two-letter country codes as detailed in L<ISO 3166|http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2>. Now let's deal with that *TimeRange* placeholder and look up the perldoc entry for TimeRange:
 
   from              Date
   to                Date
 
-Wow, that's refreshingly straightforward. We want to go from midnight to midnight to get today's races, but as you may be trying this out in the evening, we'll use tomorrow's races if the actual time is after 14:00 L<UTC|http://en.wikipedia.org/wiki/Coordinated_Universal_Time> (Betfair always uses UTC, so in the summer the marketStartTime returned by the API will be an hour earlier than the 'newspaper' off time which will be shown in BST). We'll just add a bit of code above our parameter assignment to work out the dates, and then put these into our parameter hash.
+Wow, that's refreshingly straightforward. We want to go from midnight to midnight to get today's races, but as you may be trying this out in the evening, we'll use tomorrow's races if the actual time is after 14:00 L<UTC|http://en.wikipedia.org/wiki/Coordinated_Universal_Time> (Betfair always uses UTC, so in the summer the marketStartTime returned by the API will be an hour earlier than the 'newspaper' off time which will be shown in BST). We'll just add a bit of code above our parameter assignment to work out the dates, and then put these into our parameter hash:
 
   my $time = gmtime();
   $time += 86400 if $time->hour >= 14;
