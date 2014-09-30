@@ -555,7 +555,138 @@ Finally, after another five seconds, call 'listCurrentOrders' again to make sure
 =back
 
 Even if things go wrong, it's very unlikely that the bet will be matched, and it would just lapse at the 'off' of the race. Still, there's a small chance of losing £2 of real money, so be aware that you run this code AT YOUR OWN RISK. Make sure everything's working so far, and that your script is logging in, getting the show for the race and logging out with no strange error messages. Paste the following code into your script AFTER reading through it and satisfying yourself that you understand what it is doing (make sure it goes between the 'Latest Show' printout and the 'logout' call):
+                                                                                                                my ($selection_id) = sort {$runners{$a}{price}
+                         <=> $runners{$b}{price}}
+                       keys  %runners;
 
+  $parameters = {
+     marketId     => $market->{marketId},
+     instructions => [{
+                     orderType   => 'LIMIT',
+                     selectionId => $selection_id,
+                     side        => 'BACK',
+                     limitOrder  => {
+                                     size  => 2.00,
+                                     price => 500,
+                                     persistenceType => 'LAPSE',
+                                    },
+                     }],
+  };
+
+  my $instructions;
+  if ($instructions = $bf->placeOrders($parameters)) {
+    print "placeOrders was SUCCESSFUL\n";
+  }
+  else {
+    print "placeOrders FAILED : ${\$bf->error}\n";
+  }
+
+  my ($order) = @{$instructions->{instructionReports}};
+  print "\nYou now have a LIVE order on '";
+  print $runners{$selection_id}{runnerName}."'\n";
+  print "With a bet number of ".$order->{betId}."\n";
+  print "You requested a price of ".$order->{instruction}->{limitOrder}->{price}."\n";
+  print "You requested a stake of ".$order->{instruction}->{limitOrder}->{size}."\n";
+  print "So far,  ".$order->{sizeMatched}." of this has been matched\n\n";
+  
+  sleep 5;
+  
+  $parameters ={
+     marketId     => $market->{marketId},
+     instructions => [{
+                     betId    => $order->{betId},
+                     newPrice => 400
+                     }],
+  };
+  
+  if ($instructions = $bf->replaceOrders($parameters)) {
+    print "replaceOrders was SUCCESSFUL\n";
+  }
+  else {
+    print "replaceOrders FAILED : ${\$bf->error}\n";
+  }
+
+  my ($report) = @{$instructions->{instructionReports}};
+  if ($report->{status} eq 'SUCCESS' and
+      $report->{cancelInstructionReport}{status} eq 'SUCCESS') {
+    print "\nBet number ".$report->{cancelInstructionReport}{instruction}{betId};
+    print " has been cancelled for a stake of ";
+    print $report->{cancelInstructionReport}{sizeCancelled}."\n";
+    $order = $report->{placeInstructionReport};
+  }
+  print "\nYou now have a LIVE order on '";
+  print $runners{$order->{instruction}{selectionId}}{runnerName}."'\n";
+  print "With a bet number of ".$order->{betId}."\n";
+  print "You requested a price of ".$order->{instruction}->{limitOrder}->{price}."\n";
+  print "You requested a stake of ".$order->{instruction}->{limitOrder}->{size}."\n";
+  print "So far,  ".$order->{sizeMatched}." of this has been matched\n\n";
+  
+  sleep 5;
+  
+  $parameters ={marketIds => [$market->{marketId}]};
+  my $current_orders;
+  if ($current_orders = $bf->listCurrentOrders($parameters)) {
+    print "listCurrentOrders was SUCCESSFUL\n";
+  }
+  else {
+    print "listCurrentOrders FAILED : ${\$bf->error}\n";
+  }
+  
+  $current_orders = [@{$current_orders->{currentOrders}}];
+  my $no_of_orders = @$current_orders;
+  print "\nYou currently have $no_of_orders order(s) on this market\n";
+  foreach my $current_order (@$current_orders) {
+    print "\nYou have a LIVE order on '";
+    print $runners{$current_order->{selectionId}}{runnerName}."'\n";
+    print "With a bet number of ".$current_order->{betId}."\n";
+    print "You requested a price of ".$current_order->{priceSize}->{price}."\n";
+    print "You requested a stake of ".$current_order->{priceSize}->{size}."\n";
+    print "So far,  ".$current_order->{sizeMatched}." of this has been matched\n";
+  }
+  print "\n";
+  
+  sleep 5;
+    
+  $parameters = {marketId     => $market->{marketId},
+                 instructions => [{betId => $order->{betId}}]};
+  if ($instructions = $bf->cancelOrders($parameters)) {
+    print "cancelOrders was SUCCESSFUL\n";
+  }
+  else {
+    print "cancelOrders FAILED : ${\$bf->error}\n";
+  }
+  
+  ($report) = @{$instructions->{instructionReports}};
+  if ($report->{status} eq 'SUCCESS') {
+    print "\nBet number ".$report->{instruction}{betId};
+    print " has been cancelled for a stake of ";
+    print $report->{sizeCancelled}."\n\n";
+  }
+  
+  sleep 5;
+  
+  $parameters ={marketIds => [$market->{marketId}]};
+  if ($current_orders = $bf->listCurrentOrders($parameters)) {
+    print "listCurrentOrders was SUCCESSFUL\n";
+  }
+  else {
+    print "listCurrentOrders FAILED : ${\$bf->error}\n";
+  }
+  
+  $current_orders = [@{$current_orders->{currentOrders}}];
+  $no_of_orders = @$current_orders;
+  print "\nYou currently have $no_of_orders order(s) on this market\n";
+  foreach my $current_order (@$current_orders) {
+    print "\nYou have a LIVE order on '";
+    print $runners{$current_order->{selectionId}}{runnerName}."'\n";
+    print "With a bet number of ".$current_order->{betId}."\n";
+    print "You requested a price of ".$current_order->{priceSize}->{price}."\n";
+    print "You requested a stake of ".$current_order->{priceSize}->{size}."\n";
+    print "So far,  ".$current_order->{sizeMatched}." of this has been matched\n";
+  }
+  print "\n";
+  
+  sleep 5;
 
 
 
