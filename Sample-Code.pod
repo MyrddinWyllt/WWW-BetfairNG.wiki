@@ -826,7 +826,7 @@ The conversion and manipulation of data structures is a deliberate mish-mash of 
 
 Because this script is written as a 'run as you go' tutorial, everything is in a single linear flow, leading to a lot of repetition. In reality, all the repetition would be factored out into subroutines. (A good second project).
 
-Any 'Modern Perl' fans will have spotted several variables holding hashrefs which are ideal candidates for objectification. (That's how I write my own bots). I did consider adding a few such classes to the main distribution, but decided to leave it as a pure API module, largely because everyone uses Betfair differently. Do feel free to write your own, though. (Project number three)? 
+Any 'Modern Perl' fans will have spotted several variables holding hashrefs which are ideal candidates for objectification. (That's how I write my own bots). I did consider adding a few such classes to the main distribution, but decided to leave it as a pure API module, largely because everyone uses Betfair differently. Do feel free to write your own, though. (Project number three?). 
 
 Any feedback would be welcome - myrddinwyllt@tiscali.co.uk
 
