@@ -501,7 +501,7 @@ Save and run the script and see what we get back from Betfair. That looks promis
     $runners{$selection_id}{size}   = $size;
   }
 
-And we now have a hash with the latest show for each runner. We include the 'status' because we always need to check that this is 'ACTIVE' to make sure the selection hasn't been withdrawn. The default settings return the three best prices for back and lay, and these are always sorted highest to lowest for 'back' and lowest to highest for 'lay', so if we just take the first one (index C<[0]>) it will be the best on offer. We'll just do a quick print-out of this show before moving on to placing bets:
+And we now have a hash with the latest show for each runner. We include the 'status' because we always need to check that this is 'ACTIVE' to make sure the selection hasn't been withdrawn. The default settings return the three best prices for back and lay, and these are always sorted highest to lowest for 'back' and lowest to highest for 'lay', so if we just take the first one (index C<[0]>) it will be the best on offer. We'll just do a quick print-out of this show before moving on to placing bets, so add the following below the hash update, save and run your script:
 
   print "\nLatest Show\n";
   print   "===========\n";
