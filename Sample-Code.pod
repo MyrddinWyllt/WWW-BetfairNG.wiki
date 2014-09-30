@@ -828,6 +828,6 @@ Because this script is written as a 'run as you go' tutorial, everything is in a
 
 Any 'Modern Perl' fans will have spotted several variables holding hashrefs which are ideal candidates for objectification. (That's how I write my own bots). I did consider adding a few such classes to the main distribution, but decided to leave it as a pure API module, largely because everyone uses Betfair differently. Do feel free to write your own, though. (Project number three)? 
 
-Any feedback would be welcome :L<myrddinwyllt@tiscali.co.uk|myrddinwyllt@tiscali.co.uk>
+Any feedback would be welcome - myrddinwyllt@tiscali.co.uk
 
 =cut
