@@ -354,7 +354,7 @@ Which isn't strictly a Data Type, it's an enumeration. You may be familiar with 
 
 And now if we run the script, the Dumper output shows we have all the information we need. (We can get rid of the C<print Dumper($markets);> line now). We will be using the full course name found under {event}{venue}, but notice the string in {event}{name} has the same format as the old v6 name, with abbreviated course codes. If you have an existing application you wish to port to the new API, using that instead might ease the transition. (Also worth mentioning is that the new marketIds are just the old ones, but stringified and with a '2.' stuck on the front for Australian markets, and a '1.' for all other countries).
 
-So now we have an arrayref called $markets containing all the markets we're interested in, but we said earlier we wanted to build a hash of meetings and races, so we'll just do that now by spinning through the array:
+So now we have an arrayref called $markets containing all the markets we're interested in, but we said earlier we wanted to build a hash of meetings and races, so we'll just do that now by spinning through the array. Add the following code below the 'listMarketCatalogue' call:
 
   my %racecard;
   foreach my $market (@$markets) {
