@@ -422,7 +422,7 @@ So now we have our market, we can get the runner information attached to it. For
   };
 
   my $market_ref;
-  if ($market-ref = $bf->listMarketCatalogue($parameters)) {
+  if ($market_ref = $bf->listMarketCatalogue($parameters)) {
     print "listMarketCatalogue was SUCCESSFUL\n";
   }
   else {
