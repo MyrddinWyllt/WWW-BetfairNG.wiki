@@ -182,7 +182,7 @@ Add the following lines to your script between 'login' and 'keepAlive':
   }
 
 Where you need to replace the string 'YourAppName' with a display name for your application. I don't think it matters what you call it, and I have never personally used it for anything, but it B<is> required, and MUST BE UNIQUE. If you get this call to work, your keys will have been created and the call WILL NEVER WORK AGAIN. All subsequent calls will fail with a C<400 Bad Request> message, which is fine as it just means that it refused to create your keys because they already exist. 
-If, like me, you poked around on the Betfair Developers site when the new API was announced, you may well have created keys using their Visualiser, in which case the above call will never work. If, like me, you made a careful note of the keys and then lost the scrap of paper they were written on, don't worry as the next call will retrieve them for you:
+If, like me, you poked around on the Betfair Developers site when the new API was announced, you may well have created keys using their Visualiser, in which case the above call will never work. If, like me, you made a careful note of the keys and then lost the scrap of paper they were written on, don't worry as the next call will retrieve them for you. Add this to the script between 'create keys' and 'keep alive':
 
   my $keys;
   if ($keys = $bf->getDeveloperAppKeys()) {
@@ -192,11 +192,11 @@ If, like me, you poked around on the Betfair Developers site when the new API wa
     print "getDeveloperAppKeys FAILED : ${\$bf->error}\n";
   }
 
-Notice we assign the return value of the Betfair method to the variable C<$keys> here, rather than just testing if it's true or false. That's because we are actually going to use the returned data. To get a flavour of the sort of thing returned by Betfair, print this out by adding the following line:
+Notice we assign the return value of the Betfair method to the variable C<$keys> here, rather than just testing if it's true or false. That's because we are actually going to use the returned data. To get a flavour of the sort of thing returned by Betfair, print this out by adding the following line just below 'get keys':
 
   print Dumper($keys);
 
-You will see in this case we get an array of hashes, each of which contains a key called 'appVersions' which is itself an array of hashes containing the actual application key data. That's a lot easier to see in the Dumper output than it is to describe in words, so I would strongly recommend using C<print Dumper(*);> whenever you come across a return type you haven't encountered before, just to get a 'feel' for it. Once you're happy you know what's going on with the return value, you can just delete the C<print Dumper($keys);> line to tidy up the output.
+If you run the script now, you will see in this case we get an array of hashes, each of which contains a key called 'appVersions' which is itself an array of hashes containing the actual application key data. That's a lot easier to see in the Dumper output than it is to describe in words, so I would strongly recommend using C<print Dumper(*);> whenever you come across a return type you haven't encountered before, just to get a 'feel' for it. Once you're happy you know what's going on with the return value, you can just delete the C<print Dumper($keys);> line to tidy up the output.
 
 The next step is to dig the live app key value out of the data structure. One way is to take a general programming language path and just loop through the data until we get what we want; this has the advantage of being easy to follow if you are new to perl or work mainly in some other language:
 
@@ -214,13 +214,13 @@ If you are happy with more idiomatic perl, you might use something like:
                 grep {!$_->{delayData}}
                  map {@{$_->{appVersions}}} @$keys;
 
-Either way is fine, (or any other way you care to use - this is perl after all). The main point is that there will be a lot of trawling through data structures in any application you build, so pick a style that you are comfortable with because you will be using it a lot. For the rest of the examples I will be sticking with the first approach as it is probably easier to follow. By the way, if you are feeling cautious and want to use the 'DELAYED' app key, just change the C<unless> in the middle block of the first example to an C<if>, or get rid of the C<!> in the middle line of the second example.
+Either way is fine, (or any other way you care to use - this is perl after all). Just add one or the other (but not both) immediately below the 'get keys' block. The main point is that there will be a lot of trawling through data structures in any application you build, so pick a style that you are comfortable with because you will be using it a lot. For the rest of the examples I will be sticking with the first approach as it is probably easier to follow. By the way, if you are feeling cautious and want to use the 'DELAYED' app key, just change the C<unless> in the middle block of the first example to an C<if>, or get rid of the C<!> in the middle line of the second example.
 
-Now we have our app key, we let the Betfair object know about it like so:
+Now we have our app key, we let the Betfair object know about it by adding the following line below the C<$app_key> code:
 
   $bf->app_key($appKey);
 
-This only needs to be done once for each Betfair object - it will remember the value and use it for all subsequent calls, even if you log out and log back in. If you put all the App Key code between the login and the keepAlive, you should now be able to run the script with no errors (apart from maybe C<createDeveloperAppKeys>, if the keys have already been created). You may as well take the 'create keys' block out of the script now, it's done its job and we won't be needing it again.
+This only needs to be done once for each Betfair object - it will remember the value and use it for all subsequent calls, even if you log out and log back in. If you have put all the App Key code between the login and the keepAlive, you should now be able to run the script with no errors (apart from maybe C<createDeveloperAppKeys>, if the keys have already been created). You may as well take the 'create keys' block out of the script now, it's done its job and we won't be needing it again.
  
 If there will only ever be one account using the script, there's nothing to stop you hard-coding the App Key into the application; unlike session tokens they never change once created, so for example if your live key was 'abcDEF23ghIJ4k5L', you could put something like this:
 
@@ -241,7 +241,7 @@ Finally we can get down to some 'proper' API calls. Getting information out of B
 
 The first thing to note about this method is it's flexibility. There is a very fine-grained filter for deciding which markets we want information on, and a shed-load of options for deciding exactly what information we want it to return. The downside of this flexibility is that the hashref of parameters we need to pass it can seem hideously complex, but once we work through a couple of examples, it will all make a lot more sense.
 
-Before building a parameter hash, it's worth taking the time to set out exactly what information we want to get back. In this example, we will be concentrating on Horse Racing. We want to build a hash of today's race meetings, and for each race we want the market ids for the WIN and PLACE markets. We're not interested in forecasts or match bets, and at this stage we don't want the runner data; we'll get that later. We also want to stick to UK and Irish meetings. That seems a pretty clear statement of intent, so armed with that, we'll proceed to the perldoc entry for 'listMarketCatalogue' and work out how we tell it what we need. A quick read of the description confirms this is the method we want, and then we get the following list of parameters:
+Before building a parameter hash, it's worth taking the time to set out exactly what information we want to get back. In this example, we will be concentrating on Horse Racing. We want to build a hash of today's race meetings, and for each race we want the market ids for the WIN and PLACE markets. We're not interested in forecasts or match bets, and at this stage we don't want the runner data; we'll get that later. We also want to stick to UK and Irish meetings. That seems a pretty clear statement of intent, so armed with that, we'll proceed to the L<perldoc|https://github.com/MyrddinWyllt/WWW-BetfairNG/wiki/Perldoc-for-WWW::BetfairNG> entry for 'listMarketCatalogue' and work out how we tell it what we need. A quick read of the description confirms this is the method we want, and then we get the following list of parameters:
 
   filter            MarketFilter                 RQD
   marketProjection  Array of MarketProjection    OPT
@@ -249,7 +249,7 @@ Before building a parameter hash, it's worth taking the time to set out exactly 
   maxResults        Integer                      RQD
   locale            String                       OPT
 
-The first column contains the names of the keys we will use in our parameter hash, the second column tells us what sort of values each of those keys wants, and the third column tells us if the parameter is required or optional. If the values in column two are written in L<UpperCamelCase|http://en.wikipedia.org/wiki/CamelCase>, it means they are Betfair Data Types, which are themselves hashes containing key/value pairs, some of which may be other Betfair Data Types. The general idea is to follow the trail down through the Data Types until you end up with simple scalars at the bottom. As the King of Hearts said to The White Rabbit, "Begin at the beginning and go on till you come to the end: then stop." We'll start at the beginning by building a skeleton of our parameter hash, then fleshing it out as we go:
+The first column contains the names of the keys we will use in our parameter hash, the second column tells us what sort of values each of those keys wants, and the third column tells us if the parameter is required or optional. If the values in column two are written in L<UpperCamelCase|http://en.wikipedia.org/wiki/CamelCase>, it means they are Betfair Data Types, which are themselves hashes containing key/value pairs, some of which may be other Betfair Data Types. The general idea is to follow the trail down through the Data Types until you end up with simple scalars at the bottom ('Long', 'Double', 'Integer', 'String', 'Boolean' or 'Date'). As the King of Hearts said to The White Rabbit, "Begin at the beginning and go on till you come to the end: then stop." We'll start at the beginning by building a skeleton of our parameter hash, then fleshing it out as we go:
 
   my $parameters = {
                     filter => *MarketFilter*,
