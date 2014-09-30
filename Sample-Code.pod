@@ -287,7 +287,7 @@ Now that is indeed a hairy beast! One of the things to notice about this chap is
                     maxResults => 300,
   };
  
-Notice we still have a placeholder for TimeRange, and also that there are quotes around the number '7' in the eventTypeIds array. That's because it's a string, not a number, as stated in the documentation for MarketFilter. Quite a few numbery-looking things in Betfair Data Types are actually strings, although some are actually numbers; if you are in any doubt, it's safer to put the value in quotes as the parsers are less likely to choke on a number that looks like a string than the other way round. Also notice that marketCountries takes two-letter country codes as detailed in L<ISO 3166|http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2>. There doesn't seem to be a full list of allowable MarketTypeCodes anywhere on the Betfair website, so if you need anything beyond 'WIN' and 'PLACE', you will need to temporarily remove the marketTypeCode filter and dig the codes out from the Betfair response. Now let's deal with that *TimeRange* placeholder and look up the perldoc entry for TimeRange:
+Notice we still have a placeholder for TimeRange, and also that there are quotes around the number '7' in the eventTypeIds array. That's because it's a string, not a number, as stated in the documentation for MarketFilter. Quite a few numbery-looking things in Betfair Data Types are actually strings, although some are actually numbers; if you are in any doubt, it's safer to put the value in quotes as the parsers are less likely to choke on a number that looks like a string than the other way round. Also notice that marketCountries takes two-letter country codes as detailed in L<ISO 3166|http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2>. There doesn't seem to be a full list of allowable MarketTypeCodes anywhere on the Betfair website, so if you need anything beyond 'WIN' and 'PLACE', you will need to temporarily remove the C<marketTypeCodes> filter and dig the codes out from the Betfair response. Now let's deal with that *TimeRange* placeholder and look up the perldoc entry for TimeRange:
 
   from              Date
   to                Date
@@ -313,7 +313,7 @@ Wow, that's refreshingly straightforward. We want to go from midnight to midnigh
                     maxResults => 300,
   };
 
-Feel free to write your own date-handling code if mine offends your sensibilities, just as long as C<$start_time> and C<$end_time> end up being strings in L<ISO 8601|http://en.wikipedia.org/wiki/ISO_8601> Date Time Format (so they look like '2014-09-27T02:34Z'). That looks like the MarketFilter should return exactly the markets we're after, so we'll pass the parameters to listMarketCatalogue and see what we get back:
+Feel free to write your own date-handling code if mine offends your sensibilities, just as long as C<$start_time> and C<$end_time> end up being strings in L<ISO 8601|http://en.wikipedia.org/wiki/ISO_8601> Date Time Format (so they look like '2014-09-27T02:34Z'). That looks like the MarketFilter should return exactly the markets we're after, so we'll pass the parameters to listMarketCatalogue and see what we get back. Add the following code below the parameter assignment:
 
   my $markets;
   if ($markets = $bf->listMarketCatalogue($parameters)) {
