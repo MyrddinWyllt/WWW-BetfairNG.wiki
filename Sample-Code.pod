@@ -381,7 +381,8 @@ All fairly straightforward perlish stuff; notice I stripped the seconds and micr
       $race_time   .= sprintf("%02d", $minute).'';
       print $race_time;
       printf("%14s", $racecard{$meeting}{$race}{'WIN'});
-      printf("%14s", $racecard{$meeting}{$race}{'PLACE'});
+      printf("%14s", $racecard{$meeting}{$race}{'PLACE'} //
+                     '-----------');
       print "\n";
     }
     print "\n";
