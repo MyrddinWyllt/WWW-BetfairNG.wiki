@@ -555,7 +555,8 @@ Finally, after another five seconds, call 'listCurrentOrders' again to make sure
 =back
 
 Even if things go wrong, it's very unlikely that the bet will be matched, and it would just lapse at the 'off' of the race. Still, there's a small chance of losing £2 of real money, so be aware that you run this code AT YOUR OWN RISK. Make sure everything's working so far, and that your script is logging in, getting the show for the race and logging out with no strange error messages. Paste the following code into your script AFTER reading through it and satisfying yourself that you understand what it is doing (make sure it goes between the 'Latest Show' printout and the 'logout' call):
-                                                                                                                my ($selection_id) = sort {$runners{$a}{price}
+                                                                                                              
+  my ($selection_id) = sort {$runners{$a}{price}
                          <=> $runners{$b}{price}}
                        keys  %runners;
 
@@ -688,6 +689,145 @@ Even if things go wrong, it's very unlikely that the bet will be matched, and it
   
   sleep 5;
 
+There's a lot to take in there. Most of that code is just chopping up the return values and printing them to the screen to give us some feedback on what's happening. Up to now, we've just used C<Data::Dumper> to check what information Betfair responses contain, and how it's laid out. This isn't practical when we're dealing with live bets, so instead you need to employ the same method we've been using with parameters: look the method call up in the L<perldoc|https://github.com/MyrddinWyllt/WWW-BetfairNG/wiki/Perldoc-for-WWW::BetfairNG> or on the Betfair website, check the fields in the 'Return Value' section and work your way down the Betfair Data Types until you hit scalars at the bottom. It's a lot more long-winded, but the alternative is to have several live bets sitting around in the exchange until you work out exactly where in the returned hashref the betId is hidden. Don't assume responses to similar-looking methods will have the same structure, always check with the documentation (for example, 'replaceOrders' has an extra layer of nesting compared to 'placeOrders' or 'cancelOrders), and if you get into trouble, always remember that calling 'cancelOrders' with no parameters will cancel ALL your unmatched bets on the exchange. (Of course, forgetting that can be what gets you into trouble in the first place - with great power comes great responsibility).
 
+Even though we haven't explicitly worked through the generation of parameter hashes for the bet-related methods, you should do so yourself. It's good practice, and you may well find useful options in there that you'd never come across by cutting, pasting and adapting the 'standard' forms.
+
+Right then - double-check everything, take a deep breath, cross your fingers and run the script. If you get output that looks something like this:
+
+  WWW::BetfairNG Sample Code
+  ==========================
+  interactiveLogin was SUCCESSFUL   
+  getDeveloperAppKeys was SUCCESSFUL
+  keepAlive was SUCCESSFUL
+  listMarketCatalogue was SUCCESSFUL
+  
+  AYR
+  ===
+  14:10   1.115714855   1.115714856 
+  14:40   1.115714857   1.115714858 
+  15:15   1.115714859   1.115714860 
+  15:50   1.115714861   1.115714862 
+  16:25   1.115714863   1.115714864 
+  17:00   1.115714865   1.115714866 
+  17:30   1.115714867   1.115714868 
+  18:00   1.115714869   1.115714870 
+  
+  
+  CHEPSTOW
+  ========
+  14:00   1.115715025   1.115715026 
+  14:30   1.115715027   1.115715028 
+  15:05   1.115715029   1.115715030 
+  15:40   1.115715031   1.115715032 
+  16:15   1.115715033   1.115715034 
+  16:50   1.115715035   1.115715036 
+  17:20   1.115715037   1.115715038 
+  17:55   1.115715039   1.115715040 
+  
+  
+  FAIRYHOUSE
+  ==========
+  14:15   1.115715049   1.115715050 
+  14:45   1.115715051   1.115715052 
+  15:20   1.115715053   1.115715054 
+  15:55   1.115715055   1.115715056 
+  16:30   1.115715057   1.115715058 
+  17:05   1.115715059   1.115715060 
+  17:35   1.115715061   1.115715062 
+  
+  
+  SEDGEFIELD
+  ==========
+  14:20   1.115715065   1.115715066 
+  14:50   1.115715067   1.115715068 
+  15:25   1.115715069   1.115715070 
+  16:00   1.115715071   1.115715072 
+  16:35   1.115715073   1.115715074 
+  17:10   1.115715075   1.115715076 
+  17:40   1.115715077   1.115715078 
+ 
+   
+  WOLVERHAMPTON
+  =============
+  17:50   1.115714880   1.115714881 
+  18:20   1.115714882   1.115714883 
+  18:50   1.115714884   1.115714885 
+  19:20   1.115714886   1.115714887 
+  19:50   1.115714888   1.115714889 
+  20:20   1.115714890   1.115714891 
+  
+  listMarketCatalogue was SUCCESSFUL
+  listMarketBook was SUCCESSFUL
+  
+  Latest Show
+  ===========
+   National Service      6.00
+   Dream Catcher         7.00
+   Thataboy              7.40
+   Scoreline             9.20
+   Chellalla            10.50
+   Logans Lad           14.50
+   Putin                15.00
+   Invigilator          15.00
+   Red Cape             15.50
+   Billy Red            18.00
+   Prince Of Passion    25.00
+   Black Caesar         29.00
+   Steel City Boy       46.00
+  
+  placeOrders was SUCCESSFUL
+  
+  You now have a LIVE order on 'National Service'
+  With a bet number of 41831733473  
+  You requested a price of 500
+  You requested a stake of 2
+  So far,  0 of this has been matched
+  
+  replaceOrders was SUCCESSFUL
+  
+  Bet number 41831733473 has been cancelled for a stake of 2
+  
+  You now have a LIVE order on 'National Service'
+  With a bet number of 41831734326  
+  You requested a price of 400
+  You requested a stake of 2
+  So far,  0 of this has been matched
+  
+  listCurrentOrders was SUCCESSFUL
+  
+  You currently have 1 order(s) on this market
+  
+  You have a LIVE order on 'National Service'
+  With a bet number of 41831734326  
+  You requested a price of 400
+  You requested a stake of 2
+  So far,  0 of this has been matched
+  
+  cancelOrders was SUCCESSFUL
+  
+  Bet number 41831734326 has been cancelled for a stake of 2
+  
+  listCurrentOrders was SUCCESSFUL  
+  
+  You currently have 0 order(s) on this market
+  
+  logout was SUCCESSFUL
+  
+  Script Ended.
+
+Congratulations, you are now a Betfair botter.
+
+=head1 Conclusion
+
+This has been a quick demonstration of how to get started with WWW::BetfairNG. Most of the code here is unsuitable for a real-world bot; in particular the error handling doesn't actually handle anything, it just prints a message and lets the script carry on getting itself into more trouble. In reality, you would check all the return values and all the 'status' codes within the responses and take appropriate action if anything untoward happens; you can probably expect more than half the code you write to be error handlers, but who wants to wade through that in a 'How To'?
+
+The conversion and manipulation of data structures is a deliberate mish-mash of styles, in the hope that anyone new to perl will find something they can identify and feel comfortable with. A lot of these styles are clunky and inefficient, but they all work (for certain values of 'work'). Experienced programmers will already have their own preferred way of handling data structures, but if you are just starting out, pick the style you feel makes most sense to you and stick with it. (A good first project would be to re-write this script in a consistent style).
+
+Because this script is written as a 'run as you go' tutorial, everything is in a single linear flow, leading to a lot of repetition. In reality, all the repetition would be factored out into subroutines. (A good second project).
+
+Any 'Modern Perl' fans will have spotted several variables holding hashrefs which are ideal candidates for objectification. (That's how I write my own bots). I did consider adding a few such classes to the main distribution, but decided to leave it as a pure API module, largely because everyone uses Betfair differently. Do feel free to write your own, though. (Project number three)? 
+
+Any feedback would be welcome :L<myrddinwyllt@tiscali.co.uk|myrddinwyllt@tiscali.co.uk>
 
 =cut
