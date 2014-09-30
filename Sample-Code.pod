@@ -12,7 +12,7 @@ But don't worry, I'll give examples below of how to do some straightforward stuf
 
 =head2 Setup
 
-You will need to install the WWW::BetfairNG module on your machine, have internet access and have an active Betfair account. ('Active' means that it's got some money in it and has been used to make a deposit, withdrawal or bet in the last three calendar months). That's all you need to get started.
+You will need to install the L<WWW::BetfairNG|https://github.com/MyrddinWyllt/WWW-BetfairNG/releases> module on your machine, have internet access and have an active Betfair account. ('Active' means that it's got some money in it and has been used to make a deposit, withdrawal or bet in the last three calendar months). That's all you need to get started.
 
 =head3 Create a Betfair Object
 
