@@ -1,6 +1,6 @@
 =head1 WWW::BetfairNG Wiki
 
-Welcome to the WWW::BetfairNG wiki. Here you will find all the documentation relating to the project, including the main module perldoc and some sample code.
+Welcome to the WWW::BetfairNG wiki. Here you will find all the documentation relating to the project, including the main module perldoc and some sample code. The sample code was written for an older version and while it is still completely valid it does not take advantage of the parameter checking option introduced in v0.09 - if you are developing or testing a bot based on this module you are strongly advised to check out this feature as it I<will> save you time in the long run.
 
 =head2 Perldoc for the Module
  
