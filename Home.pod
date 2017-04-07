@@ -9,3 +9,5 @@ If you want to check out the perldoc before downloading, you can find it L<here|
 =head2 Sample Code
 
 To get you started, there is some sample code available L<here|https://github.com/MyrddinWyllt/WWW-BetfairNG/wiki/Sample-Code>.
+
+=cut
