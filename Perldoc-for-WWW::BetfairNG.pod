@@ -1,8 +1,6 @@
-
 =head1 Argh
 
 GitHub's POD parser seems to have forgotten how to parse Perl docs - tsk, kids nowadays, eh?
-
 I'll put the latest perldoc up when I've edited it sufficiently for GitHub to understand it.
 
 =cut
