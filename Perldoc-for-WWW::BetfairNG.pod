@@ -9,7 +9,7 @@ Version 0.14
 
 =cut
 
-our $VERSION = '0.14';
+
 
 =head1 SYNOPSIS
 
@@ -70,48 +70,6 @@ be passed to the new object using {session => <session token value>}; the object
 behave as if it were logged in.
 
 =cut
-
-sub new {
-    my $class = shift;
-    # set attributes configurable at instantiation
-    my $self = {
-        ssl_cert  => '',
-        ssl_key   => '',
-        app_key   => '',
-        session   => '',
-    };
-    # check if we were passed any configurable parameters and load them
-    if (@_) {
-      my $params = shift;
-      unless(ref($params) eq 'HASH') {
-	croak 'Parameters must be a hash ref or anonymous hash';
-      }
-      for my $key (keys %$params) {
-	unless (exists $self->{$key}) {
-	  croak "Unknown key value $key in parameter hash";
-	}
-	$self->{$key} = $params->{$key};
-      }
-    }
-    # set non-configurable attributes
-    $self->{error}      = 'OK',
-    $self->{response}   = {};
-    $self->{p_check}    = 0;
-    $self->{bet_end_pt} = BF_BETTING_ENDPOINT;
-    $self->{acc_end_pt} = BF_ACCOUNT_ENDPOINT;
-    $self->{data_types} = {};
-    # Create an HTTP::Tiny object to do all the heavy lifting
-    my $client = HTTP::Tiny->new(
-       timeout         => 5,
-       agent           => "WWW::BetfairNG/$VERSION",
-       default_headers => {'Content-Type'    => 'application/json',
-			   'Accept'          => 'application/json',
-			   'Accept-Encoding' => 'gzip'
-			  });
-    $self->{client}   = $client;
-    my $obj = bless $self, $class;
-    return $obj;
-}
 
 =head2 Accessors
 
