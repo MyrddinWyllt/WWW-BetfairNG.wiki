@@ -1,20 +1,3 @@
-package WWW::BetfairNG;
-use strict;
-use warnings;
-use HTTP::Tiny;
-use JSON::MaybeXS;
-use IO::Uncompress::Gunzip qw/gunzip $GunzipError/;
-use Carp qw /croak/;
-
-# Define Betfair Endpoints
-use constant BF_BETTING_ENDPOINT => 'https://api.betfair.com/exchange/betting/rest/v1/';
-use constant BF_C_LOGIN_ENDPOINT => 'https://identitysso.betfair.com/api/certlogin/';
-use constant BF_LOGIN_ENDPOINT   => 'https://identitysso.betfair.com/api/login/';
-use constant BF_LOGOUT_ENDPOINT  => 'https://identitysso.betfair.com/api/logout/';
-use constant BF_KPALIVE_ENDPOINT => 'https://identitysso.betfair.com/api/keepAlive/';
-use constant BF_ACCOUNT_ENDPOINT => 'https://api.betfair.com/exchange/account/rest/v1.0/';
-use constant BF_HRTBEAT_ENDPOINT => 'https://api.betfair.com/exchange/heartbeat/json-rpc/v1/';
-use constant BF_RSTATUS_ENDPOINT => 'https://api.betfair.com/exchange/scores/json-rpc/v1/';
 
 =head1 NAME
 
